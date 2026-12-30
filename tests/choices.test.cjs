@@ -13,6 +13,11 @@ function inputs(type,count=4) {
 test('recognizes observed Drupal checkbox names without confusing distinct options for distinct questions',()=>{
   assert.equal(choices.classify(inputs('radio')),'single');
   assert.equal(choices.classify(inputs('checkbox')),'multiple');
+  // Live Drupal 7 multichoice checkboxes may omit the HTML value attribute (reading as "" or "on").
+  const liveBoxes=inputs('checkbox').map(box=>({...box,value:''}));
+  assert.equal(choices.classify(liveBoxes),'multiple');
+  const onBoxes=inputs('checkbox').map(box=>({...box,value:'on'}));
+  assert.equal(choices.classify(onBoxes),'multiple');
   const mixed=inputs('checkbox');mixed[2].name='question[202][answer][user_answer][3]';
   assert.throws(()=>choices.classify(mixed));
   const wrong=inputs('checkbox');wrong[1].name=wrong[0].name;

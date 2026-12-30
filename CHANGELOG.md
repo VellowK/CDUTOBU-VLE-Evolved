@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.6.1 — 2026-12-30
+
+- Support live Drupal 7 multichoice checkboxes that omit the HTML `value` attribute (identifying options uniquely via `question[QID][answer][user_answer][OPTION_ID]`).
+- Support per-question feedback pages (`/node/<id>/take/<n>/feedback` with `#quiz-take-question-feedback-form` and `#edit-next` `Next question`): keep automatic answering running across feedback pages, automatically click `Next question`, and capture per-question feedback scores into Quiz Snapshot.
+
 ## v0.6.0 — 2026-12-30
 
 - Move API configuration out of the sidebar into a native-styled **Settings** tab on `/user` pages, keeping the sidebar focused on **解题助手** (current model link inline with the heading, Solve, Auto, Stop, Hosted mode).

@@ -71,6 +71,8 @@
   const boundForms = new WeakSet();
   const capturedImageFingerprints = new Set();
   let capturedResultsPath = '';
+  let capturedFeedbackPath = '';
+  let advancingFeedbackPath = '';
   const gmAvailable = VLEProviders.gmAvailable();
   const canContinue = typeof GM_getTab === 'function' && typeof GM_saveTab === 'function';
   const ready = new Promise(resolve => {
@@ -84,7 +86,13 @@
     if (canContinue) GM_saveTab(tabData);
   }
   function getHostedMode() { try { return gmAvailable && GM_getValue(hostedName, false) === true; } catch { return false; } }
-  function quizPath() { return location.pathname.match(/^\/node\/\d+\/take(?:\/\d+)?\/?$/)?.[0].match(/^\/node\/\d+\/take/)?.[0] || ''; }
+  function quizPath() { return location.pathname.match(/^\/node\/\d+\/take(?:\/\d+(?:\/feedback)?)?\/?$/)?.[0].match(/^\/node\/\d+\/take/)?.[0] || ''; }
+  function feedbackForm() {
+    const form = document.querySelector('#quiz-take-question-feedback-form');
+    if (!form || !shown(form)) return null;
+    const button = form.querySelector('#edit-next, #edit-actions input[type=submit], input[type=submit][name="op"]');
+    return shown(button) ? { form, button } : null;
+  }
   function quizTitle() {
     const h1 = document.querySelector('#content h1, #page-title, h1');
     return (h1?.textContent || document.title.split('|')[0] || 'Quiz').trim();
@@ -152,6 +160,51 @@
         if (nextId) rememberSnapshotId(nextId);
       }).catch(() => {});
     }
+  }
+
+  function captureFeedbackScore(fb) {
+    if (!fb || typeof VLESnapshots === 'undefined' || !VLESnapshots.gmAvailable()) return;
+    const key = location.pathname + location.search;
+    if (capturedFeedbackPath === key) return;
+    capturedFeedbackPath = key;
+    const scoreText = fb.form.querySelector('.quiz-report-score-container')?.textContent.trim() || '';
+    const stem = [...fb.form.querySelectorAll('.field-name-body p, fieldset p')]
+      .map(p => p.textContent.trim()).filter(Boolean).join('\n');
+    if (!scoreText) return;
+    const nodeMatch = /^\/node\/(\d+)/.exec(location.pathname);
+    VLESnapshots.recordResults({
+      snapshotId: currentSnapshotId(),
+      nodeId: nodeMatch ? nodeMatch[1] : '',
+      title: quizTitle(),
+      scoreText: '',
+      items: [{ stem, scoreText }]
+    });
+  }
+
+  function advanceFeedbackIfRunning(fb) {
+    if (!fb || !run.enabled || run.quizPath !== quizPath()) return false;
+    const key = location.pathname + location.search;
+    if (advancingFeedbackPath === key) return true;
+    const action = (fb.button.value || fb.button.textContent || '').trim().toLowerCase();
+    if (action === 'finish') {
+      if (run.hosted === true) {
+        advancingFeedbackPath = key;
+        putRun({ enabled: false });
+        busy = false;
+        state.textContent = '托管模式：单题反馈已记录，正在自动提交…';
+        buttons();
+        fb.button.click();
+        return true;
+      }
+      halt('已到达最后一题反馈页，请核对后由你点击 Finish 正式提交。');
+      return true;
+    }
+    advancingFeedbackPath = key;
+    putRun({ ...run, enabled: true, phase: 'navigating' });
+    state.textContent = '自动答题：已通过单题反馈页，正在进入下一题…';
+    buttons();
+    fb.button.click();
+    return true;
   }
 
   function captureResultsIfPresent() {
@@ -437,6 +490,8 @@
     const wait = () => {
       if (!run.enabled) return;
       try {
+        const fb = feedbackForm();
+        if (fb) { captureFeedbackScore(fb); advanceFeedbackIfRunning(fb); return; }
         const q = question();
         if (q.fingerprint !== current.fingerprint) { void solve(true); return; }
       } catch {}
@@ -551,6 +606,19 @@
     try { q = question(); }
     catch (error) {
       clearHighlights();
+      const fb = feedbackForm();
+      if (fb) {
+        captureFeedbackScore(fb);
+        if (run.enabled && run.quizPath === quizPath()) {
+          advanceFeedbackIfRunning(fb);
+          buttons();
+          return;
+        }
+        if (busy) halt(error.message);
+        else state.textContent = '当前为单题反馈页，点击 Next question 继续下一题。';
+        buttons();
+        return;
+      }
       captureResultsIfPresent();
       if (run.enabled && run.phase === 'navigating') { buttons(); return; }
       if (run.enabled || busy) halt(error.message);
@@ -587,7 +655,15 @@
     if (!gmAvailable) { state.textContent = '请在油猴中安装此脚本后配置 API。'; buttons(); return; }
     if (run.enabled) {
       if (run.quizPath !== quizPath()) halt('已离开本次测验，连续解答停止。');
-      else void solve(true);
+      else {
+        const fb = feedbackForm();
+        if (fb) {
+          captureFeedbackScore(fb);
+          advanceFeedbackIfRunning(fb);
+        } else {
+          void solve(true);
+        }
+      }
     }
   });
 })();

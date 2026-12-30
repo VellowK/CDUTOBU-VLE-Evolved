@@ -2,7 +2,7 @@
 
 为 [CDUT OBU VLE](https://vle.zycdut.net/) 提供更清晰的测验侧栏和 DeepSeek 辅助答题体验的 Tampermonkey（油猴）脚本。
 
-[安装 v0.6.0](https://github.com/VellowK/CDUTOBU-VLE-Evolved/releases/download/v0.6.0/CDUTOBU-VLE-Evolved.user.js) · [查看 Release](https://github.com/VellowK/CDUTOBU-VLE-Evolved/releases) · [反馈问题](https://github.com/VellowK/CDUTOBU-VLE-Evolved/issues)
+[安装 v0.6.1](https://github.com/VellowK/CDUTOBU-VLE-Evolved/releases/download/v0.6.1/CDUTOBU-VLE-Evolved.user.js) · [查看 Release](https://github.com/VellowK/CDUTOBU-VLE-Evolved/releases) · [反馈问题](https://github.com/VellowK/CDUTOBU-VLE-Evolved/issues)
 
 > v0.6.0 新增 `/user` 下的多 Provider 设置（支持 OpenAI Chat / Responses / Anthropic 协议、模型拉取与隐藏）、精简左侧栏解题助手、托管模式自动提交，以及 `Quiz Snapshot` 自动快照与单份/批量 `.md` / `.zip`（含图）导出。已通过本地镜像模拟测试，尚未完成真实 API Key、油猴扩展和真实 VLE 的联合验证。
 
@@ -20,7 +20,7 @@
 ## 安装
 
 1. 在浏览器安装 [Tampermonkey](https://www.tampermonkey.net/)。
-2. 点击上方“安装 v0.6.0”，在油猴安装页检查匹配网站和权限并安装。
+2. 点击上方“安装 v0.6.1”，在油猴安装页检查匹配网站和权限并安装。
 3. 如果浏览器只下载了 `.user.js` 文件，在油猴中新建脚本，将文件全部内容粘贴后保存。
 4. 打开并自行登录 `https://vle.zycdut.net/`，刷新页面。
 

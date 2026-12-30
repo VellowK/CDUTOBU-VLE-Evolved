@@ -10,9 +10,12 @@ const VLEChoices = (() => {
     }
     const multiple = inputs[0].type === 'checkbox';
     const names = inputs.map(input => /^question\[(\d+)\]\[answer\]\[user_answer\](?:\[(\d+)\])?$/.exec(input.name));
-    if (names.some((name,i) => !name || Boolean(name[2]) !== multiple || multiple && name[2] !== inputs[i].value)
+    // Live Drupal 7 multichoice checkboxes carry the option ID in name ([OPTION_ID])
+    // and may omit the HTML value attribute (reading as "on", "1", or "").
+    if (names.some(name => !name || Boolean(name[2]) !== multiple)
         || new Set(names.map(name => name?.[1])).size !== 1
-        || new Set(inputs.map(input => input.value)).size !== inputs.length
+        || (!multiple && new Set(inputs.map(input => input.value)).size !== inputs.length)
+        || (multiple && new Set(names.map(name => name?.[2])).size !== inputs.length)
         || new Set(inputs.map(input => input.name)).size !== (multiple ? inputs.length : 1)) {
       throw new Error('选项分组不完整或属于不同题目，未修改答案。');
     }
