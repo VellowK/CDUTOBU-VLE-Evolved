@@ -1,3 +1,5 @@
+> 测试场所：本地 VLE 镜像见 [tests/vle-mirror/README.md](../tests/vle-mirror/README.md)，用 `node tests/vle-mirror/server.cjs` 启动。
+
 # v0.5.0 检查记录
 
 2026-11-03。根据实际 Drupal 填空控件的名称模式 `question[QUESTION_ID][answer]`、单行 `input.form-text`、256 长度上限及 `.quiz-question-short-answer.form-wrapper` 容器进行适配。只发布合成题目、控件 ID 和模拟响应，不包含真实测验记录或成绩。

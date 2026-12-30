@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.6.0 — 2026-12-30
+
+- Move API configuration out of the sidebar into a native-styled **Settings** tab on `/user` pages, keeping the sidebar focused on **解题助手** (current model link inline with the heading, Solve, Auto, Stop, Hosted mode).
+- Add unlimited multi-provider support with three protocol adapters: OpenAI Chat Completions (`/chat/completions`), OpenAI Responses (`/responses`), and Anthropic Messages (`/messages`), plus DeepSeek and custom compatible templates.
+- Support fetching `/models` from configured providers, manual model entry, per-model visibility checkboxes, and an independent active answering model selector; automatically migrate legacy DeepSeek keys.
+- Allow Hosted mode to automatically click Finish and submit on the final question; non-hosted automatic answering continues to stop before Finish.
+- Add a native-styled **Quiz Snapshot** tab on `/user` pages (placed before Settings) that automatically records attempted questions, same-origin question diagrams, user answers, AI suggestions/confidence, and result scores.
+- Support single and batch Quiz Snapshot export as embedded-image Markdown (`.md`) or structured ZIP archives (`.zip` with `quiz.md` and `images/`).
+
 ## v0.5.2 — 2026-11-09
 
 - Add an opt-in Hosted mode checkbox with an information tooltip and persist its setting in Tampermonkey storage.

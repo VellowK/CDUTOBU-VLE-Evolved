@@ -10,9 +10,21 @@
   window.GM_saveTab=tab=>{const data=read();data.tab=tab;write(data);};
   window.GM_xmlhttpRequest=options=>{
     const abort=new AbortController();
-    fetch('/__mock_deepseek',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({payload:JSON.parse(options.data),providerURL:options.url,
-        anonymous:options.anonymous,mode:new URLSearchParams(location.search).get('case')||'normal'}),signal:abort.signal})
+    let payload=null;
+    try { payload=options.data ? JSON.parse(options.data) : null; } catch {}
+    fetch('/__mock_deepseek',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        method:(options.method||'POST').toUpperCase(),
+        headers:options.headers||{},
+        payload,
+        providerURL:options.url,
+        anonymous:options.anonymous,
+        mode:new URLSearchParams(location.search).get('case')||'normal'
+      }),
+      signal:abort.signal
+    })
       .then(async response=>options.onload({status:response.status,finalUrl:options.url,responseText:await response.text()}))
       .catch(e=>e.name==='AbortError'?options.onabort():options.onerror());
     return {abort:()=>abort.abort()};

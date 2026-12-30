@@ -22,10 +22,13 @@ const header = `// ==UserScript==
 // @grant        GM_getTab
 // @grant        GM_saveTab
 // @connect      api.deepseek.com
+// @connect      api.openai.com
+// @connect      api.anthropic.com
+// @connect      *
 // @noframes
 // ==/UserScript==
 `;
-const sources=['sidebar.js','choices.js','short-answer.js','deepseek.js','quiz-assistant.js'].map(name =>
+const sources=['sidebar.js','choices.js','short-answer.js','providers.js','deepseek.js','snapshots.js','settings-page.js','snapshot-page.js','quiz-assistant.js'].map(name =>
   fs.readFileSync(path.join(root,'src',name),'utf8').replace(/^\uFEFF/,''));
 const bundle = header+'\n'+sources.join('\n\n');
 fs.writeFileSync(path.join(root,'outputs','CDUTOBU-VLE-Evolved.user.js'),bundle,'utf8');
